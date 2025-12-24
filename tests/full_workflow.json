@@ -1,0 +1,8 @@
+{
+  "workflow": "complete_business_process",
+  "steps": [
+    {"api": "/api/users", "method": "POST"},
+    {"api": "/api/orders", "method": "POST"},
+    {"api": "/api/payments", "method": "POST"}
+  ]
+}

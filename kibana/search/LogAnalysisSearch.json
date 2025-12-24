@@ -1,0 +1,18 @@
+{
+  "id": "log-analysis-search",
+  "type": "search",
+  "search": {
+    "title": "Microservices Log Analysis",
+    "description": "Comprehensive search for microservices logs",
+    "columns": [
+      "_source"
+    ],
+    "sort": [
+      "@timestamp",
+      "desc"
+    ],
+    "kibanaSavedObjectMeta": {
+      "searchSourceJSON": "{\"index\":\"microservices-logs-*\",\"filter\":[],\"highlightAll\":true,\"version\":true}"
+    }
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "version": "9.2.3",
+  "objects": [
+    {
+      "id": "microservices-logs-dashboard",
+      "type": "dashboard",
+      "dashboard": {
+        "title": "Microservices Logs Dashboard",
+        "description": "Dashboard for monitoring microservices logs",
+        "panels": [
+          {
+            "id": "log-level-distribution",
+            "type": "visualization",
+            "gridData": {
+              "x": 0,
+              "y": 0,
+              "w": 24,
+              "h": 12
+            }
+          },
+          {
+            "id": "requests-over-time",
+            "type": "visualization",
+            "gridData": {
+              "x": 24,
+              "y": 0,
+              "w": 24,
+              "h": 12
+            }
+          },
+          {
+            "id": "top-services",
+            "type": "visualization",
+            "gridData": {
+              "x": 0,
+              "y": 12,
+              "w": 16,
+              "h": 12
+            }
+          },
+          {
+            "id": "error-rate",
+            "type": "visualization",
+            "gridData": {
+              "x": 16,
+              "y": 12,
+              "w": 16,
+              "h": 12
+            }
+          },
+          {
+            "id": "average-response-time",
+            "type": "visualization",
+            "gridData": {
+              "x": 32,
+              "y": 12,
+              "w": 16,
+              "h": 12
+            }
+          },
+          {
+            "id": "recent-logs",
+            "type": "visualization",
+            "gridData": {
+              "x": 0,
+              "y": 24,
+              "w": 48,
+              "h": 12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "log-level-distribution",
+      "type": "visualization",
+      "visualization": {
+        "title": "Log Level Distribution",
+        "type": "pie",
+        "params": {
+          "type": "pie",
+          "legendPosition": "right"
+        },
+        "data": {
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "count",
+              "params": {},
+              "schema": "metric"
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "terms",
+              "params": {
+                "field": "log_level",
+                "size": 5,
+                "order": "desc"
+              },
+              "schema": "segment"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "requests-over-time",
+      "type": "visualization",
+      "visualization": {
+        "title": "Requests Over Time",
+        "type": "histogram",
+        "params": {
+          "type": "histogram",
+          "grid": {
+            "categoryLines": false
+          },
+          "categoryAxes": [
+            {
+              "id": "CategoryAxis-1",
+              "type": "category",
+              "position": "bottom"
+            }
+          ],
+          "valueAxes": [
+            {
+              "id": "ValueAxis-1",
+              "type": "value",
+              "position": "left"
+            }
+          ]
+        },
+        "data": {
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "count",
+              "params": {},
+              "schema": "metric"
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "date_histogram",
+              "params": {
+                "field": "@timestamp",
+                "interval": "auto"
+              },
+              "schema": "segment"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "top-services",
+      "type": "visualization",
+      "visualization": {
+        "title": "Top Services by Log Count",
+        "type": "table",
+        "params": {
+          "perPage": 10,
+          "showPartialRows": false,
+          "showMetricsAtAllLevels": false
+        },
+        "data": {
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "count",
+              "params": {},
+              "schema": "metric"
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "terms",
+              "params": {
+                "field": "service",
+                "size": 5,
+                "order": "desc"
+              },
+              "schema": "bucket"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "error-rate",
+      "type": "visualization",
+      "visualization": {
+        "title": "Error Rate by Service",
+        "type": "bar",
+        "params": {
+          "type": "bar",
+          "legendPosition": "right"
+        },
+        "data": {
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "count",
+              "params": {},
+              "schema": "metric"
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "terms",
+              "params": {
+                "field": "service",
+                "size": 5,
+                "order": "desc"
+              },
+              "schema": "x"
+            },
+            {
+              "id": "3",
+              "enabled": true,
+              "type": "terms",
+              "params": {
+                "field": "log_level",
+                "size": 5,
+                "order": "desc"
+              },
+              "schema": "group"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "average-response-time",
+      "type": "visualization",
+      "visualization": {
+        "title": "Average Response Time by Service",
+        "type": "metric",
+        "params": {
+          "metric": {
+            "percentageMode": false,
+            "useRanges": false
+          }
+        },
+        "data": {
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "avg",
+              "params": {
+                "field": "duration"
+              },
+              "schema": "metric"
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "terms",
+              "params": {
+                "field": "service",
+                "size": 5,
+                "order": "desc"
+              },
+              "schema": "group"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "recent-logs",
+      "type": "visualization",
+      "visualization": {
+        "title": "Recent Log Messages",
+        "type": "table",
+        "params": {
+          "perPage": 10
+        },
+        "data": {
+          "aggs": [],
+          "columns": [
+            "@timestamp",
+            "service",
+            "log_level",
+            "message"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+networks:
+  elk-network:
+    driver: bridge
+
+volumes:
+  nacos-logs:
+  nacos-data:
+  elasticsearch-data:
+  logstash-config:
+  logstash-data:
+  logstash-logs:
+  kibana-config:
+  kibana-data:
+  filebeat-config:
+  filebeat-data:
+
+services:
+  # Nacos service registry and configuration center
+  nacos:
+    image: nacos/nacos-server:v3.1.1
+    container_name: nacos-server
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "9849:9849"
+      - "8090:8080"
+    environment:
+      MODE: standalone
+      SPRING_DATASOURCE_PLATFORM: derby
+      JVM_XMS: 512m
+      JVM_XMX: 512m
+      JVM_XMN: 256m
+      NACOS_AUTH_TOKEN: SecretKey012345678901234567890123456789012345678901234567890123456789
+      NACOS_AUTH_ENABLE: false
+      NACOS_AUTH_IDENTITY_KEY: nacos
+      NACOS_AUTH_IDENTITY_VALUE: nacos
+    volumes:
+      - nacos-logs:/home/nacos/logs
+      - nacos-data:/home/nacos/data
+    networks:
+      - elk-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/actuator"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Elasticsearch for log storage and search
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.2.3
+    container_name: elasticsearch
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    networks:
+      - elk-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Logstash for log processing
+  logstash:
+    image: docker.elastic.co/logstash/logstash:9.2.3
+    container_name: logstash
+    ports:
+      - "5044:5044"
+      - "9600:9600"
+    volumes:
+      - ./logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - logstash-data:/usr/share/logstash/data
+      - logstash-logs:/usr/share/logstash/logs
+    networks:
+      - elk-network
+    depends_on:
+      - elasticsearch
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9600/_node/stats || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Kibana for log visualization
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.2.3
+    container_name: kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=["http://elasticsearch:9200"]
+    volumes:
+      - ./kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+      - kibana-config:/usr/share/kibana/config
+      - kibana-data:/usr/share/kibana/data
+    networks:
+      - elk-network
+    depends_on:
+      - elasticsearch
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5601/api/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Filebeat for log collection
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:9.2.3
+    container_name: filebeat
+    user: root
+    volumes:
+      - ./filebeat/config/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - filebeat-config:/usr/share/filebeat/config
+      - filebeat-data:/usr/share/filebeat/data
+    networks:
+      - elk-network
+    depends_on:
+      - logstash
+    command: ["--strict.perms=false"]
+
+  # API Gateway Service
+  gateway-service:
+    build:
+      context: ./services/gateway-service
+    container_name: gateway-service
+    ports:
+      - "8080:8080"
+    networks:
+      - elk-network
+    depends_on:
+      - nacos
+    environment:
+      - SERVER_PORT=8080
+
+  # User Service
+  user-service:
+    build:
+      context: ./services/user-service
+    container_name: user-service
+    ports:
+      - "8081:8081"
+    networks:
+      - elk-network
+    depends_on:
+      - nacos
+    environment:
+      - SERVER_PORT=8081
+
+  # Order Service
+  order-service:
+    build:
+      context: ./services/order-service
+    container_name: order-service
+    ports:
+      - "8082:8082"
+    networks:
+      - elk-network
+    depends_on:
+      - nacos
+    environment:
+      - SERVER_PORT=8082
+
+  # Payment Service
+  payment-service:
+    build:
+      context: ./services/payment-service
+    container_name: payment-service
+    ports:
+      - "8083:8083"
+    networks:
+      - elk-network
+    depends_on:
+      - nacos
+    environment:
+      - SERVER_PORT=8083
