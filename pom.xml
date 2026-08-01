@@ -13,6 +13,7 @@
     <description>Demo project for ELK stack integration with microservices</description>
 
     <modules>
+        <module>services/common</module>
         <module>services/gateway-service</module>
         <module>services/user-service</module>
         <module>services/order-service</module>

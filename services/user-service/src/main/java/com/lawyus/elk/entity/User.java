@@ -1,6 +1,8 @@
 package com.lawyus.elk.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "users")
@@ -9,9 +11,12 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "username is required")
     @Column(nullable = false)
     private String username;
 
+    @NotBlank(message = "email is required")
+    @Email(message = "email must be a valid email address")
     @Column(nullable = false)
     private String email;
 

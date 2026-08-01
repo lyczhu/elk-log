@@ -1,6 +1,9 @@
 package com.lawyus.elk.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 @Entity
@@ -10,12 +13,16 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "orderId is required")
     @Column(name = "order_id", nullable = false)
     private Long orderId;
 
+    @NotNull(message = "amount is required")
+    @DecimalMin(value = "0.01", message = "amount must be positive")
     @Column(name = "amount", nullable = false)
     private BigDecimal amount;
 
+    @NotBlank(message = "paymentMethod is required")
     @Column(name = "payment_method", nullable = false)
     private String paymentMethod;
 

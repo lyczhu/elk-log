@@ -8,11 +8,6 @@ filebeat.inputs:
   processors:
     - add_docker_metadata: ~
 
-filebeat.autodiscover:
-  providers:
-    - type: docker
-      hints.enabled: true
-
 processors:
   - add_cloud_metadata: ~
   - add_docker_metadata: ~

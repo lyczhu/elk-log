@@ -9,13 +9,13 @@ if [ $? -ne 0 ]; then
 fi
 
 echo "Starting Docker containers..."
-docker-compose up -d
+docker compose up -d
 
 echo "Waiting for services to start..."
 sleep 30
 
 echo "Checking service status..."
-docker-compose ps
+docker compose ps
 
 echo "System started successfully!"
 echo "Access the services at:"

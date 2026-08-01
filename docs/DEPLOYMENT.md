@@ -23,11 +23,10 @@
 使用 Docker Compose 启动整个系统：
 
 ```bash
-docker-compose build --no-cache && docker-compose up -d
+docker compose build --no-cache && docker compose up -d
 ```
 
 这将启动以下服务：
-- Nacos (服务注册与配置中心): http://localhost:8090
 - API Gateway: http://localhost:8080
 - User Service: http://localhost:8081
 - Order Service: http://localhost:8082
@@ -42,10 +41,10 @@ docker-compose build --no-cache && docker-compose up -d
 
 ```bash
 # 检查容器状态
-docker-compose ps
+docker compose ps
 
-# 检查服务注册情况
-curl http://localhost:8848/nacos/v1/ns/instance/list?serviceName=user-service
+# 检查索引模板是否已安装（es-init 服务自动执行）
+curl http://localhost:9200/_index_template/microservices-logs
 ```
 
 ### 2. 测试 API 调用
@@ -92,11 +91,11 @@ curl -X POST http://localhost:8080/api/payments \
 ## 停止系统
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 如果要同时删除数据卷：
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```

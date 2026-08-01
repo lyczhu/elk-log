@@ -5,7 +5,7 @@ echo "开始执行系统测试..."
 
 # 1. 测试服务是否正常启动
 echo "1. 检查服务状态..."
-docker-compose ps
+docker compose ps
 
 # 2. 测试创建用户
 echo "2. 测试创建用户..."

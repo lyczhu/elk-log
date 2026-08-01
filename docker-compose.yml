@@ -34,6 +34,37 @@ services:
       timeout: 10s
       retries: 5
 
+  # Install the index template into Elasticsearch (runs once, retries until ES is ready)
+  es-init:
+    image: curlimages/curl:latest
+    container_name: es-init
+    depends_on:
+      - elasticsearch
+    volumes:
+      - ./elasticsearch/index-template.json:/tmp/index-template.json:ro
+    command:
+      - "curl"
+      - "-s"
+      - "-o"
+      - "/dev/null"
+      - "-w"
+      - "Index template installed, HTTP status: %{http_code}\n"
+      - "--retry"
+      - "10"
+      - "--retry-delay"
+      - "3"
+      - "--retry-all-errors"
+      - "-X"
+      - "PUT"
+      - "http://elasticsearch:9200/_index_template/microservices-logs"
+      - "-H"
+      - "Content-Type: application/json"
+      - "--data-binary"
+      - "@/tmp/index-template.json"
+    networks:
+      - elk-network
+    restart: "no"
+
   # Logstash for log processing
   logstash:
     image: docker.elastic.co/logstash/logstash:9.2.3
@@ -106,6 +137,12 @@ services:
       - elk-network
     environment:
       - SERVER_PORT=8080
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '(: </dev/tcp/127.0.0.1/8080) 2>/dev/null || exit 1'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   # User Service
   user-service:
@@ -118,6 +155,12 @@ services:
       - elk-network
     environment:
       - SERVER_PORT=8081
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '(: </dev/tcp/127.0.0.1/8081) 2>/dev/null || exit 1'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   # Order Service
   order-service:
@@ -130,6 +173,12 @@ services:
       - elk-network
     environment:
       - SERVER_PORT=8082
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '(: </dev/tcp/127.0.0.1/8082) 2>/dev/null || exit 1'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   # Payment Service
   payment-service:
@@ -142,3 +191,9 @@ services:
       - elk-network
     environment:
       - SERVER_PORT=8083
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '(: </dev/tcp/127.0.0.1/8083) 2>/dev/null || exit 1'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5

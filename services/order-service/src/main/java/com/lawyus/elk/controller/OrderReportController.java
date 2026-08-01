@@ -30,37 +30,28 @@ public class OrderReportController {
     public ResponseEntity<String> generateSalesReport(
             @RequestParam String startDate,
             @RequestParam String endDate) {
-        
+
         logger.info("Received request to generate sales report from {} to {}", startDate, endDate);
-        
-        try {
-            LocalDateTime start = LocalDateTime.parse(startDate, formatter);
-            LocalDateTime end = LocalDateTime.parse(endDate, formatter);
-            
-            // 异步执行报告生成（使用带 MDC 传播的线程池，替代裸线程）
-            taskExecutor.execute(() -> orderReportService.generateSalesReport(start, end));
-            
-            logger.info("Sales report generation job started successfully");
-            return ResponseEntity.accepted().body("Report generation started");
-        } catch (Exception e) {
-            logger.error("Invalid date format for sales report generation", e);
-            return ResponseEntity.badRequest().body("Invalid date format");
-        }
+
+        // 日期格式非法时由 GlobalExceptionHandler 统一返回 400
+        LocalDateTime start = LocalDateTime.parse(startDate, formatter);
+        LocalDateTime end = LocalDateTime.parse(endDate, formatter);
+
+        // 异步执行报告生成（使用带 MDC 传播的线程池，替代裸线程）
+        taskExecutor.execute(() -> orderReportService.generateSalesReport(start, end));
+
+        logger.info("Sales report generation job started successfully");
+        return ResponseEntity.accepted().body("Report generation started");
     }
 
     @PostMapping("/export")
     public ResponseEntity<String> exportReport(@RequestBody String reportData) {
         logger.info("Received request to export report data ({} characters)", reportData.length());
-        
-        try {
-            // 异步执行导出（使用带 MDC 传播的线程池，替代裸线程）
-            taskExecutor.execute(() -> orderReportService.exportReportToExternalSystem(reportData));
-            
-            logger.info("Report export job started successfully");
-            return ResponseEntity.accepted().body("Export started");
-        } catch (Exception e) {
-            logger.error("Error initiating report export", e);
-            return ResponseEntity.status(500).body("Export initiation failed");
-        }
+
+        // 异步执行导出（使用带 MDC 传播的线程池，替代裸线程）
+        taskExecutor.execute(() -> orderReportService.exportReportToExternalSystem(reportData));
+
+        logger.info("Report export job started successfully");
+        return ResponseEntity.accepted().body("Export started");
     }
 }

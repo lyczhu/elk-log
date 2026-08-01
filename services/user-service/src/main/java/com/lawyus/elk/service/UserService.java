@@ -1,6 +1,7 @@
 package com.lawyus.elk.service;
 
 import com.lawyus.elk.entity.User;
+import com.lawyus.elk.common.exception.ResourceNotFoundException;
 import com.lawyus.elk.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserService {
@@ -25,8 +25,11 @@ public class UserService {
 
     public User getUserById(Long id) {
         logger.debug("Retrieving user by ID: {}", id);
-        Optional<User> user = userRepository.findById(id);
-        return user.orElse(null);
+        return userRepository.findById(id)
+                .orElseThrow(() -> {
+                    logger.warn("User not found with ID: {}", id);
+                    return new ResourceNotFoundException("User not found with ID: " + id);
+                });
     }
 
     public List<User> getAllUsers() {
@@ -37,17 +40,18 @@ public class UserService {
     public User updateUser(Long id, User userDetails) {
         logger.debug("Updating user with ID: {}", id);
         User user = getUserById(id);
-        if (user != null) {
-            user.setUsername(userDetails.getUsername());
-            user.setEmail(userDetails.getEmail());
-            user.setFullName(userDetails.getFullName());
-            return userRepository.save(user);
-        }
-        return null;
+        user.setUsername(userDetails.getUsername());
+        user.setEmail(userDetails.getEmail());
+        user.setFullName(userDetails.getFullName());
+        return userRepository.save(user);
     }
 
     public void deleteUser(Long id) {
         logger.debug("Deleting user with ID: {}", id);
+        if (!userRepository.existsById(id)) {
+            logger.warn("User not found with ID: {}", id);
+            throw new ResourceNotFoundException("User not found with ID: " + id);
+        }
         userRepository.deleteById(id);
     }
 }

@@ -12,9 +12,6 @@ graph TD
     B --> C(用户服务 - Port 8081)
     B --> D(订单服务 - Port 8082)
     B --> E(支付服务 - Port 8083)
-    C --> F[Nacos注册中心 - Port 8848]
-    D --> F
-    E --> F
     C --> G[Elasticsearch - Port 9200]
     D --> G
     E --> G
@@ -49,12 +46,6 @@ graph TD
 
 ### 3.2 基础设施组件
 
-#### Nacos注册中心
-- 版本: v3.1.1
-- 端口: 8848 (HTTP API), 9848 (gRPC), 9849 (集群通信), 8090 (Web控制台)
-- 功能: 服务注册与发现，配置管理
-- 数据存储: Derby嵌入式数据库
-
 #### Elasticsearch
 - 版本: 9.2.3
 - 端口: 9200 (HTTP), 9300 (传输)
@@ -79,21 +70,18 @@ graph TD
 
 ## 4. 组件间交互关系
 
-1. **服务注册与发现**：
-   - 所有微服务启动时向Nacos注册自身信息
-   - API网关注销Nacos获取可用服务列表并进行路由
-
-2. **日志收集流程**：
+1. **日志收集流程**：
    - 各微服务将日志输出到标准输出（stdout）
    - Filebeat收集Docker容器日志
    - Filebeat将日志发送到Logstash
    - Logstash处理日志并存储到Elasticsearch
    - Kibana从Elasticsearch读取日志进行可视化展示
 
-3. **API调用链**：
+2. **API调用链**：
    - 客户端通过API网关访问各微服务
-   - API网关根据路由规则转发请求到对应服务
-   - 微服务间可通过Feign客户端进行相互调用
+   - API网关根据静态路由规则转发请求到对应服务
+   - 各服务将日志输出为标准输出（stdout）中的JSON格式
+   - Filebeat收集Docker容器日志并发送到Logstash处理
 
 ## 5. 技术栈版本信息
 
@@ -105,7 +93,6 @@ graph TD
 | Spring Cloud Alibaba | 2025.0.0.0 |
 | Docker | - |
 | Docker Compose | v3.8 |
-| Nacos | v3.1.1 |
 | Elasticsearch | 9.2.3 |
 | Logstash | 9.2.3 |
 | Kibana | 9.2.3 |

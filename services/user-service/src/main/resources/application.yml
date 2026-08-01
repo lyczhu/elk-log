@@ -13,8 +13,21 @@ spring:
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
       ddl-auto: create-drop
+    show-sql: false
+
+logging:
+  level:
+    com.lawyus.elk: INFO
+
+---
+# 开发环境：开启 DEBUG 与 SQL 日志（启动时加 --spring.profiles.active=dev）
+spring:
+  config:
+    activate:
+      on-profile: dev
+  jpa:
     show-sql: true
 
 logging:
   level:
-     com.lawyus.elk: DEBUG
+    com.lawyus.elk: DEBUG

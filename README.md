@@ -11,7 +11,6 @@ For detailed system architecture information, please refer to [System Architectu
 - Spring Cloud 2025.0.0
 - Spring Cloud Alibaba 2025.0.0.0
 - Docker & Docker Compose
-- Nacos 3.1.1
 - ELK Stack 9.2.3
 
 ## Prerequisites
@@ -23,5 +22,5 @@ For detailed system architecture information, please refer to [System Architectu
 ## How to Run
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```

@@ -26,7 +26,6 @@ mvn test
 
 ### 3.1 测试范围
 - 微服务间的API调用
-- 与Nacos注册中心的交互
 - 数据库操作的完整流程
 - 日志系统的集成
 
@@ -37,7 +36,7 @@ mvn test
 ### 3.3 执行方式
 ```bash
 # 启动完整环境
-docker-compose up -d
+docker compose up -d
 
 # 执行集成测试
 mvn verify
@@ -95,7 +94,7 @@ echo "开始执行系统测试..."
 
 # 1. 测试服务是否正常启动
 echo "1. 检查服务状态..."
-docker-compose ps
+docker compose ps
 
 # 2. 测试创建用户
 echo "2. 测试创建用户..."

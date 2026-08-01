@@ -44,6 +44,10 @@ public class RefundService {
             
             // 验证退款金额
             logger.debug("Validating refund amount against original payment");
+            if (refundAmount == null || refundAmount.compareTo(BigDecimal.ZERO) <= 0) {
+                logger.warn("Refund amount {} must be positive for payment ID: {}", refundAmount, paymentId);
+                return false;
+            }
             if (refundAmount.compareTo(originalPayment.getAmount()) > 0) {
                 logger.error("Refund amount {} exceeds original payment amount {}", refundAmount, originalPayment.getAmount());
                 return false;

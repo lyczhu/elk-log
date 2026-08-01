@@ -1,6 +1,7 @@
 package com.lawyus.elk.service;
 
 import com.lawyus.elk.entity.Order;
+import com.lawyus.elk.common.exception.ResourceNotFoundException;
 import com.lawyus.elk.repository.OrderRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class OrderService {
@@ -25,8 +25,11 @@ public class OrderService {
 
     public Order getOrderById(Long id) {
         logger.debug("Retrieving order by ID: {}", id);
-        Optional<Order> order = orderRepository.findById(id);
-        return order.orElse(null);
+        return orderRepository.findById(id)
+                .orElseThrow(() -> {
+                    logger.warn("Order not found with ID: {}", id);
+                    return new ResourceNotFoundException("Order not found with ID: " + id);
+                });
     }
 
     public List<Order> getAllOrders() {
@@ -37,19 +40,20 @@ public class OrderService {
     public Order updateOrder(Long id, Order orderDetails) {
         logger.debug("Updating order with ID: {}", id);
         Order order = getOrderById(id);
-        if (order != null) {
-            order.setUserId(orderDetails.getUserId());
-            order.setProductName(orderDetails.getProductName());
-            order.setQuantity(orderDetails.getQuantity());
-            order.setPrice(orderDetails.getPrice());
-            order.setTotalAmount(orderDetails.getTotalAmount());
-            return orderRepository.save(order);
-        }
-        return null;
+        order.setUserId(orderDetails.getUserId());
+        order.setProductName(orderDetails.getProductName());
+        order.setQuantity(orderDetails.getQuantity());
+        order.setPrice(orderDetails.getPrice());
+        order.setTotalAmount(orderDetails.getTotalAmount());
+        return orderRepository.save(order);
     }
 
     public void deleteOrder(Long id) {
         logger.debug("Deleting order with ID: {}", id);
+        if (!orderRepository.existsById(id)) {
+            logger.warn("Order not found with ID: {}", id);
+            throw new ResourceNotFoundException("Order not found with ID: " + id);
+        }
         orderRepository.deleteById(id);
     }
 }
