@@ -1,9 +1,0 @@
-{
-  "requests": [
-    {"api": "/api/users", "method": "POST"},
-    {"api": "/api/users/1", "method": "GET"},
-    {"api": "/api/orders", "method": "POST"},
-    {"api": "/api/orders/1", "method": "GET"},
-    {"api": "/api/payments", "method": "POST"}
-  ]
-}

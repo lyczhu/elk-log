@@ -154,22 +154,22 @@ chmod +x tests/test_scenarios.sh
 
 ### 6.2 测试场景
 
-#### 场景1：单服务低并发测试
+#### 场景1：用户服务创建接口
 ```bash
 # 测试创建用户接口
 ab -n 1000 -c 10 -p user_data.json -T "application/json" http://localhost:8080/api/users
 ```
 
-#### 场景2：多服务中并发测试
+#### 场景2：订单服务创建接口
 ```bash
-# 测试完整业务流程
-ab -n 500 -c 50 -p full_workflow.json -T "application/json" http://localhost:8080/workflow
+# 测试创建订单接口
+ab -n 500 -c 50 -p order_data.json -T "application/json" http://localhost:8080/api/orders
 ```
 
-#### 场景3：高并发峰值测试
+#### 场景3：支付服务处理接口（高并发）
 ```bash
-# 混合API调用测试
-ab -n 10000 -c 200 -p mixed_requests.json -T "application/json" http://localhost:8080/mixed
+# 测试处理支付接口
+ab -n 10000 -c 200 -p payment_data.json -T "application/json" http://localhost:8080/api/payments
 ```
 
 ### 6.3 测试数据准备
@@ -183,28 +183,23 @@ ab -n 10000 -c 200 -p mixed_requests.json -T "application/json" http://localhost
 }
 ```
 
-#### 完整业务流程数据(full_workflow.json)
+#### 订单数据(order_data.json)
 ```json
 {
-  "workflow": "complete_business_process",
-  "steps": [
-    {"api": "/api/users", "method": "POST"},
-    {"api": "/api/orders", "method": "POST"},
-    {"api": "/api/payments", "method": "POST"}
-  ]
+  "userId": 1,
+  "productName": "Load Test Product",
+  "quantity": 1,
+  "price": 99.99,
+  "totalAmount": 99.99
 }
 ```
 
-#### 混合请求数据(mixed_requests.json)
+#### 支付数据(payment_data.json)
 ```json
 {
-  "requests": [
-    {"api": "/api/users", "method": "POST"},
-    {"api": "/api/users/1", "method": "GET"},
-    {"api": "/api/orders", "method": "POST"},
-    {"api": "/api/orders/1", "method": "GET"},
-    {"api": "/api/payments", "method": "POST"}
-  ]
+  "orderId": 1,
+  "amount": 99.99,
+  "paymentMethod": "CREDIT_CARD"
 }
 ```
 
