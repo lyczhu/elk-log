@@ -5,11 +5,8 @@ filebeat.inputs:
     - '/var/lib/docker/containers/*/*.log'
   parsers:
     - container: ~
-  processors:
-    - add_docker_metadata: ~
 
 processors:
-  - add_cloud_metadata: ~
   - add_docker_metadata: ~
   - add_host_metadata: ~
   # 丢弃 ELK 组件自身容器日志，防止日志回流（logstash 曾输出 stdout 形成反馈环）

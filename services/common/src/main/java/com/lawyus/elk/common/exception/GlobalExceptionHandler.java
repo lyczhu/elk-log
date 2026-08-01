@@ -43,10 +43,19 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Bad Request", message));
     }
 
-    @ExceptionHandler({DateTimeParseException.class, MethodArgumentTypeMismatchException.class})
-    public ResponseEntity<ErrorResponse> handleInvalidFormat(Exception e) {
+    @ExceptionHandler(DateTimeParseException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidDateFormat(DateTimeParseException e) {
         return ResponseEntity.badRequest()
                 .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Bad Request", "Invalid date format"));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        String expected = e.getRequiredType() != null ? e.getRequiredType().getSimpleName() : "unknown";
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Bad Request",
+                        "Invalid value '" + e.getValue() + "' for parameter '" + e.getName()
+                                + "', expected type " + expected));
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
