@@ -19,7 +19,6 @@ docker-compose ps
 
 echo "System started successfully!"
 echo "Access the services at:"
-echo "- Nacos: http://localhost:8090"
 echo "- API Gateway: http://localhost:8080"
 echo "- Kibana: http://localhost:5601"
 echo "- Elasticsearch: http://localhost:9200"

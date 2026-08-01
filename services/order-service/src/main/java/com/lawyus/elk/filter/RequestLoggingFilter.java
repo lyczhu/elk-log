@@ -23,10 +23,15 @@ public class RequestLoggingFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
-        // 生成唯一的请求ID
-        String requestId = UUID.randomUUID().toString();
+        // 生成唯一的请求ID（若网关已透传则沿用，保证端到端可追踪）
+        String incomingRequestId = httpRequest.getHeader("X-Request-ID");
+        String requestId = (incomingRequestId != null && !incomingRequestId.isEmpty())
+                ? incomingRequestId
+                : UUID.randomUUID().toString();
         MDC.put("request_id", requestId);
         MDC.put("user_id", httpRequest.getHeader("X-User-ID") != null ? httpRequest.getHeader("X-User-ID") : "unknown");
+
+        httpResponse.setHeader("X-Request-ID", requestId);
 
         long startTime = System.currentTimeMillis();
         String uri = httpRequest.getRequestURI();

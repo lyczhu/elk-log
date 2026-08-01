@@ -5,7 +5,6 @@
 - JDK 25
 - Maven 3.9.11+
 - Docker & Docker Compose
-- 至少 16GB RAM
 
 ## 构建项目
 

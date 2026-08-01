@@ -21,7 +21,3 @@ spring:
               uri: http://payment-service:8083
               predicates:
                 - Path=/api/payments/**
-
-logging:
-  level:
-    org.springframework.cloud.gateway: DEBUG

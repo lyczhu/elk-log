@@ -19,7 +19,6 @@ For detailed system architecture information, please refer to [System Architectu
 - JDK 25
 - Maven 3.9.11+
 - Docker & Docker Compose
-- At least 16GB RAM
 
 ## How to Run
 
